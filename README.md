@@ -1,68 +1,73 @@
 # enhanced_xml
-The enhanced_xml is a python library gives some more feature over python's default xml library.
 
-Version = 1.0.0
+[![Test](https://github.com/VatsalJagani/Python-enhanced_xml/actions/workflows/test.yml/badge.svg)](https://github.com/VatsalJagani/Python-enhanced_xml/actions/workflows/test.yml)
 
+Compare and merge `xml.etree.ElementTree` elements. No dependencies, Python 3.9+.
 
-## Features
-Currently library is giving following extra features than the default xml library.
-- Merge an xml element into another xml element.
-- Compare two xml element.
-  - Currently xml element comparison is works only on below elements:
-    - tag
-    - attributes
-    - text
-  - children comparison is not supported yet.
+```python
+import xml.etree.ElementTree as ET
+from enhanced_xml import EnhancedXMLElement
 
+tree = ET.parse("a.xml")
+a = EnhancedXMLElement(tree.getroot())
+b = EnhancedXMLElement(ET.parse("b.xml").getroot())
 
-## Usage
-
-### XML element
-- EnhancedXMLElement can be initialized like:
-```
-A = ET.ElementTree(file='a.xml')
-a = A.getroot()
-a = EnhancedXMLElement(a)
-```
-- An XML element can br retrieved from EnhancedXMLElement like:
-```
-a.xml_element
+a == b      # compare tag, attributes and text
+a + b       # merge b's children into a (same as a.merge(b))
+tree.write("c.xml")
 ```
 
-### XML element comparison
-`compare` function can compares the two XML element.
+See [`examples/`](examples) for a full run: `a.xml` + `b.xml` gives `c.xml`.
 
-`compare` function of EnhancedXMLElement has below signature.
+## Install
+
+```bash
+pip install git+https://github.com/VatsalJagani/Python-enhanced_xml
 ```
-def compare(self, other, check_attributes=CHECK_ALL, check_text=True, check_children=False)
+
+## Compare
+
+```python
+a.compare(b, check_attributes=CHECK_ALL, check_text=True, check_children=False)
 ```
-- other - second EnhancedXMLElement to compare with
-- check_attributes - accepts three values (defaults to CHECK_ALL)
-  - CHECK_ALL - compare all the attributes
-  - A list of attributes - compares the attributes available in the list and ignore other attributes
-  - CHECK_NONE - does not compare attributes
-- check_text - accepts boolean (defaults to True)
-- check_children - accepts boolean (defaults to False)
-  - Checking children is not implemented in the current version of the library.
 
-EnhancedXMLElement comparison supports == operator comparison.
-- == operator works on the default signature of compare function which does not check for children.
+| Option | Values |
+| --- | --- |
+| `check_attributes` | `CHECK_ALL` (default), `CHECK_NONE`, or a list of attribute names |
+| `check_text` | `True` (default) or `False`. Indentation-only text counts as empty. |
+| `check_children` | `False` (default) or `True` to compare children in order, recursively |
 
-### XML element merge
-`merge` function can merge the XML element into another XML element. Find example in test.py file.
+`a == b` uses the defaults.
 
-`merge` function of EnhancedXMLElement has below signature.
+## Merge
 
+`a.merge(b)` (or `a + b`) needs the same root tag. For each child of `b`:
+
+- **Matching child in `a`** (same tag, attributes and text): merged recursively.
+- **No match**: a copy is appended to `a`.
+
+`a` changes in place. `b` is never changed or shared.
+
+## Untrusted XML
+
+`xml.etree` is not safe against malicious XML. Parse untrusted files with
+[defusedxml](https://pypi.org/project/defusedxml/) and pass the parsed element in:
+
+```python
+import defusedxml.ElementTree as SafeET
+a = EnhancedXMLElement(SafeET.parse("upload.xml").getroot())
 ```
-def merge(self, other):
+
+## Develop
+
+```bash
+pip install -e . pytest ruff
+pytest
+ruff check .
+python examples/merge_example.py
 ```
-- other - second EnhancedXMLElement to merge into this EnhancedXMLElement.
 
-EnhancedXMLElement comparison supports + operator merging.
-- `a + b` merges XML element of b into a.
+## Contact
 
-
-
-# Contact Info
 - Author: Vatsal Jagani
 - Email: vatsaljagani85@gmail.com

@@ -6,9 +6,9 @@
         <view name="only_in_a" />
       </collection>
       <view name="xyz" />
-    <view name="only_in_b" />
+      <view name="only_in_b" />
     </collection>
   </collection>
   <view label="W" />
-<view label="V" />
+  <view label="V" />
 </nav>
